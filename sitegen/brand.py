@@ -5,14 +5,16 @@ file instead of its labelled placeholder. Nothing else needs to change.
 """
 import glob
 import os
+import re
 from html import escape as esc
 
 # slot: (file names tried in order, what the file is). The box shapes are in assets/site.css (.ph-*).
 SLOTS = {
     "logo": (("logo.svg", "logo.png"), "Logo (wordmark), SVG"),
-    "icon": (("icon.svg", "icon.png"), "App icon, square, SVG or 512 × 512 PNG"),
+    "icon": (("icon.svg",), "Browser-tab icon, SVG"),
+    "touch-icon": (("icon.png",), "Home-screen icon, 512 × 512 PNG"),
     "mascot": (("mascot.svg", "mascot.webp", "mascot.png"), "Mascot, square, SVG or 800 × 800"),
-    "video": (("intro-4x5.mp4",), "Intro video, 4:5, 30 s, MP4 (H.264), under 8 MB"),
+    "video": (("intro-4x5.mp4",), "Intro video, 4:5, 30 s, MP4 (H.264), about 3 MB"),
     "poster": (("intro-4x5.webp", "intro-4x5.jpg", "intro-4x5.png"), "First frame of the video, 810 × 1080"),
     "og": (("og.png", "og.jpg"), "Sharing picture, 1200 × 630"),
 }
@@ -33,7 +35,8 @@ def screenshots(site):
     found = set()
     for pattern in SHOTS:
         found.update(os.path.basename(p) for p in glob.glob(os.path.join(site.brand_dir, pattern)))
-    return [WEB + name for name in sorted(found)]
+    number = lambda name: int(re.search(r"\d+", name).group()) if re.search(r"\d+", name) else 0  # noqa: E731
+    return [WEB + name for name in sorted(found, key=lambda n: (number(n), n))]
 
 
 def files(site):
@@ -44,6 +47,11 @@ def files(site):
         if os.path.isfile(path) and not name.startswith(".") and name != "README.md":
             out.append((name, path))
     return out
+
+
+def missing(site):
+    """The brand files not added yet, as slot names. check.py prints them."""
+    return [slot for slot in SLOTS if not find(site, slot)] + ([] if screenshots(site) else ["screenshots"])
 
 
 def placeholder(slot, extra_class="", label=None):

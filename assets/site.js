@@ -16,7 +16,8 @@
     button.addEventListener("click", () => (video.paused ? video.play() : video.pause()));
     video.addEventListener("play", label);
     video.addEventListener("pause", label);
-    if (lessMotion.matches) video.pause();
+    // Save data: no autoplay when the visitor asks for less motion or for less data use.
+    if (lessMotion.matches || (navigator.connection && navigator.connection.saveData)) video.pause();
     label();
   }
 
@@ -41,12 +42,14 @@
         el.classList.toggle("done", i < step);
       });
       boxes.replaceChildren();
-      if (step >= steps.length) return;
+      boxes.hidden = step >= steps.length;
+      if (boxes.hidden) return;
       boxes.setAttribute("aria-label", `Pick the Spanish for "${steps[step].en}"`);
       for (const word of steps[step].boxes) {
         const box = document.createElement("button");
         box.type = "button";
         box.className = "box";
+        box.lang = "es";
         box.textContent = word;
         box.addEventListener("click", () => pick(box, word));
         boxes.append(box);
@@ -91,12 +94,13 @@
       draft.hidden = true;
       bar.textContent = "";
       status.textContent = "Sent.";
+      const hadFocus = document.activeElement === send;
+      again.hidden = false;
+      if (hadFocus) again.focus(); // Send is now off, so keep keyboard focus in the demo
       setTimeout(() => {
         reply.hidden = false;
         streak.hidden = false;
-        again.hidden = false;
         status.textContent = "Your friend wrote back: ¡Genial! (Great!)";
-        if (document.activeElement === document.body || document.activeElement === send) again.focus();
       }, wait(700));
     });
 

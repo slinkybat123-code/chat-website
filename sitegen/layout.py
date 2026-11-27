@@ -16,16 +16,17 @@ def wordmark(site):
     return f'<span class="wordmark" data-placeholder="logo">{esc(NAME)}</span>'
 
 
-def header(site):
-    href, text = forms.cta(site, short=True)
+def header(site, here):
+    """here = "" on the home page (its links stay on the page), "index.html" on the other pages."""
+    href, text = forms.cta(site, short=True, here=here)
     return f"""<a class="skip" href="#main">Skip to content</a>
 <header class="top">
   <div class="wrap top-in">
     <a class="brand" href="index.html" aria-label="{esc(NAME)} home">{wordmark(site)}</a>
     <nav class="top-nav" aria-label="Main">
-      <a href="index.html#how">How it works</a>
-      <a href="index.html#privacy">Privacy</a>
-      <a href="index.html#apple">iPhone &amp; Mac</a>
+      <a href="{here}#how">How it works</a>
+      <a href="{here}#privacy">Privacy</a>
+      <a href="{here}#apple">iPhone &amp; Mac</a>
     </nav>
     <a class="btn btn-sm" href="{esc(href)}">{esc(text)}</a>
   </div>
@@ -55,11 +56,10 @@ def footer(site):
 
 
 def icons(site):
-    """The browser-tab icon and the home-screen icon. Until the app icon exists (assets/brand/icon.svg
-    or icon.png), stand-ins from assets/img/ are used."""
-    found = brand.find(site, "icon") or ""
-    svg = found if found.endswith(".svg") else "assets/img/icon.svg"
-    png = found if found.endswith(".png") else "assets/img/apple-touch-icon.png"
+    """The browser-tab icon (assets/brand/icon.svg) and the home-screen icon (assets/brand/icon.png).
+    Until they exist, stand-ins from assets/img/ are used, and check.py lists them as missing."""
+    svg = brand.find(site, "icon") or "assets/img/icon.svg"
+    png = brand.find(site, "touch-icon") or "assets/img/apple-touch-icon.png"
     return (f'<link rel="icon" href="{svg}" type="image/svg+xml">\n'
             f'<link rel="apple-touch-icon" href="{png}">')
 
@@ -89,7 +89,7 @@ def page(site, out, slug, title, desc, body, noindex=False):
 <script>{HEAD_JS}</script>
 </head>
 <body>
-{header(site)}
+{header(site, "" if slug == "index.html" else "index.html")}
 {body}
 {footer(site)}
 </body>

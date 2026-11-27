@@ -15,6 +15,7 @@ GITHUB_PAGES = "https://docs.github.com/en/pages/getting-started-with-github-pag
 GITHUB_PRIVACY = "https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement"
 GOOGLE_PRIVACY = "https://policies.google.com/privacy"
 KIT_PRIVACY = "https://kit.com/privacy"
+KIT_DPA = "https://kit.com/dpa"
 OPC = "https://www.priv.gc.ca/en/report-a-concern/"
 CAI = "https://www.cai.gouv.qc.ca/"
 EDPB = "https://www.edpb.europa.eu/about-edpb/about-edpb/members_en"
@@ -39,7 +40,7 @@ def body(site):
   <aside class="short" aria-labelledby="short-title">
     <h2 id="short-title">The short version</h2>
     <ul>
-      <li>The {NAME} keyboard translates on your phone. What you type does not go to us, to Google or to anyone else.</li>
+      <li>The {NAME} keyboard translates on your phone. It does not send what you type to us, to Google or to anyone else. (Your chat app still sends the messages you choose to send.)</li>
       <li>Google ML Kit, the part that translates, downloads language packs and sends Google usage statistics. These statistics do not contain what you type.</li>
       <li>This website has no cookies, no analytics and no trackers.</li>
       <li>If you join a waitlist, we keep your email address only to send you news about {NAME} and its launch. You can leave at any time.</li>
@@ -69,7 +70,7 @@ def body(site):
   <section id="app">
     <h2>2. The {NAME} keyboard</h2>
     <h3>What you type</h3>
-    <p>A keyboard must read what you type to show letters, words and translations. {NAME} does all of this on your phone. Translation runs on your phone with Google ML Kit. The app does not send what you type to us, to Google or to any other company. We cannot see it.</p>
+    <p>A keyboard must read what you type to show letters, words and translations. {NAME} does all of this on your phone. Translation runs on your phone with Google ML Kit. The keyboard does not send what you type to us, to Google or to any other company. We cannot see it. Your chat app, not {NAME}, sends the messages you choose to send.</p>
     <h3>Password and private fields</h3>
     <p>The keyboard does not translate or keep anything you type in password fields. It also does not translate or keep text in fields where an app asks keyboards not to learn from what you type (Android's "no personalised learning" setting).</p>
     <h3>Android's warning</h3>
@@ -78,15 +79,16 @@ def body(site):
     <p>The app keeps your settings, your languages, your level, your streak, your stats and the words you practise on your phone only. We do not get a copy. When you remove the app or clear its data, Android deletes them.</p>
     <h3>Google ML Kit</h3>
     <p><strong>Language packs.</strong> When you choose a language, the app downloads its language pack from Google. One pack is about 30 MB. After the download, translation works offline. Like any download, Google receives the internet (IP) address of your phone to send the file.</p>
-    <p><strong>Usage statistics.</strong> ML Kit sends Google these details, for diagnostics and usage analytics:</p>
+    <p><strong>Usage statistics.</strong> ML Kit sends Google details about how it runs. Google says it uses them for diagnostics and usage analytics. They include:</p>
     <ul>
-      <li>the phone maker, the phone model and the Android version;</li>
+      <li>the phone maker, model, Android version and build, and the phone's hardware for machine learning;</li>
       <li>the app's name and version;</li>
-      <li>an ID for this installation, which Google says is not intended to identify you or your phone;</li>
+      <li>an ID for this installation, which Google says is not intended to uniquely identify you or your phone;</li>
+      <li>the ML Kit feature, its version and settings, and the type of event (for example, a language-pack download);</li>
       <li>how fast translation runs, and error codes;</li>
       <li>the two languages you translate between, and the size of the text (how long it is, never the text).</li>
     </ul>
-    <p>Google says that ML Kit encrypts these details in transit and does not give them to third parties (see {link(ML_KIT_DISCLOSURE, "Google's ML Kit data disclosure")}). Google handles them under the {link(GOOGLE_PRIVACY, "Google Privacy Policy")}. We need language packs for translation, and Google needs these statistics to keep ML Kit working. Under the GDPR and UK GDPR, our legal basis is our legitimate interest in a translation feature that works.</p>
+    <p>Google says that ML Kit encrypts these details in transit and does not transfer them to third parties. The full list is in {link(ML_KIT_DISCLOSURE, "Google's ML Kit data disclosure")}. For how Google handles data in general, see the {link(GOOGLE_PRIVACY, "Google Privacy Policy")}. Under the GDPR and UK GDPR, our legal basis is our legitimate interest in a translation feature that works.</p>
     <h3>Pro, through Google Play</h3>
     <p>Google Play sells {NAME} Pro and handles the payment. We never see your card. Google Play gives us an order record: the order number, the product, the price, the date and your country or region. We use it to switch on Pro, to give refunds, and for our accounts and taxes. Canadian tax law makes us keep these records for six years. Legal basis: the contract with you, and our legal duties.</p>
     <h3>Crash reports and reviews</h3>
@@ -115,11 +117,11 @@ def body(site):
     <h3>Your consent</h3>
     <p>You join only when you give us your email address and then tap the link in our confirmation email. Under the GDPR and UK GDPR, our legal basis is your consent. In Canada, it is your express consent under Canada's anti-spam law (CASL) and PIPEDA. Every email has a one-tap unsubscribe link, and you can also write to {support}. You must be 16 or older to join.</p>
     <h3>Email statistics</h3>
-    <p>Our emails can record whether an email was opened and which links in it were clicked. We look at these numbers only as totals, to know whether our emails are useful. To stop this, turn off pictures in your email app.</p>
+    <p>Our emails can record whether an email was opened and which links in it were clicked. We look at these numbers only as totals, to know whether our emails are useful. If you turn off pictures in your email app, opens are not recorded; clicks on links still are.</p>
     <h3>Our email service</h3>
-    <p>Kit (ConvertKit LLC, USA) keeps the lists and sends the emails for us. Kit may use this data only to give us its service, under a data processing agreement. See the {link(KIT_PRIVACY, "Kit privacy policy")}.</p>
+    <p>Kit (ConvertKit LLC, USA) keeps the lists and sends the emails for us. Kit may use this data only to give us its service, under a data processing agreement. See the {link(KIT_PRIVACY, "Kit privacy policy")} and the {link(KIT_DPA, "Kit data processing agreement")}.</p>
     <h3>How long</h3>
-    <p>We delete the Android list six months after the Android launch. We delete the iPhone and Mac list six months after we tell you that your version is ready, and no later than three years after you joined. When you unsubscribe, we keep only your email address and the date, so that we never email you again.</p>
+    <p>We delete the Android list six months after the Android launch. We delete the iPhone and Mac list six months after we tell you that your version is ready, and no later than three years after you joined. When you unsubscribe, Kit marks you as unsubscribed and we never email you again. To have your details deleted completely, write to {support}.</p>
   </section>
 
   <section id="sharing">

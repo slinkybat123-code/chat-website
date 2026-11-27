@@ -16,7 +16,7 @@ sys.path.insert(0, ROOT)
 
 import check  # noqa: E402
 from sitegen import build_all  # noqa: E402
-from sitegen.config import SITE, csp  # noqa: E402
+from sitegen.config import HEAD_JS_HASH, SITE, csp  # noqa: E402
 
 PLAY = "https://play.google.com/store/apps/details?id=com.example.chat"
 
@@ -83,7 +83,7 @@ class Stages(Built):
 
 class Policy(Built):
     def test_form_action_allows_only_self_and_kit(self):
-        self.assertIn("form-action 'self' https://app.kit.com", csp(SITE))
+        self.assertIn("form-action 'self' https://app.kit.com https://slinkybat123-code.github.io", csp(SITE))
         self.assertIn("script-src 'self' 'sha256-", csp(SITE))
         self.assertIn("connect-src 'none'", csp(SITE))
 
@@ -119,6 +119,84 @@ class Policy(Built):
         self.assertTrue(any("evil.example" in p for p in problems["security policy"]))
 
 
+class Review(Built):
+    """Faults found in the first review."""
+
+    def inject(self, page, markup):
+        path = os.path.join(self.out, page)
+        with open(path, encoding="utf-8") as f:
+            html = f.read()
+        with open(path, "w", encoding="utf-8") as f:
+            f.write(html.replace("</main>", markup + "</main>", 1))
+
+    def test_policy_is_exactly_this(self):
+        site = dataclasses.replace(SITE, domain="chatpurr.com")
+        self.assertEqual(csp(site), "; ".join([
+            "default-src 'self'", f"script-src 'self' '{HEAD_JS_HASH}'", "style-src 'self'", "img-src 'self' data:",
+            "font-src 'self'", "media-src 'self'", "connect-src 'none'", "frame-src 'none'", "object-src 'none'",
+            "base-uri 'none'",
+            "form-action 'self' https://app.kit.com https://slinkybat123-code.github.io https://chatpurr.com",
+            "upgrade-insecure-requests"]))
+
+    def test_checker_flags_each_kind_of_unsafe_markup(self):
+        self.build()
+        bad = {
+            "stylesheet": '<link rel="stylesheet" href="https://evil.example/a.css">',
+            "srcset": '<img alt="" src="assets/img/icon.svg" srcset="https://evil.example/a.png 2x">',
+            "refresh": '<meta http-equiv="refresh" content="0; url=https://evil.example/">',
+            "formaction": '<button formaction="https://evil.example/x">x</button>',
+            "plain http": '<form action="http://app.kit.com/forms/1/subscriptions" method="post"></form>',
+            "single-quoted style": "<p style='color:red'>x</p>",
+            "capital handler": '<p ONCLICK="x()">x</p>',
+            "object": '<object data="https://evil.example/x"></object>',
+        }
+        for what, markup in bad.items():
+            with self.subTest(what):
+                build_all(self.site, self.out)
+                self.inject("terms.html", markup)
+                self.assertTrue(check.run(self.out, self.site)["security policy"], what)
+
+    def test_brand_svg_with_a_script_fails_the_check(self):
+        with open(os.path.join(self.brand, "mascot.svg"), "w", encoding="utf-8") as f:
+            f.write('<svg xmlns="http://www.w3.org/2000/svg"><script>alert(1)</script></svg>')
+        self.build()
+        self.assertTrue(any("mascot.svg" in p for p in check.run(self.out, self.site)["security policy"]))
+
+    def test_home_page_links_stay_on_the_page(self):
+        self.build()
+        home = self.page("index.html")
+        self.assertIn('href="#how"', home)
+        self.assertIn('href="#join"', home)
+        self.assertNotIn('href="index.html#', home)
+        self.assertIn('href="index.html#how"', self.page("privacy.html"))
+
+    def test_switched_off_form_says_so_in_readable_text(self):
+        self.build(kit_android="")
+        self.assertRegex(self.page("index.html"), r'<p class="soon"[^>]*>Sign-up opens soon')
+
+    def test_screenshots_sort_by_number(self):
+        for n in (1, 2, 10):
+            open(os.path.join(self.brand, f"screenshot-{n}.png"), "wb").close()
+        from sitegen import brand
+        self.assertEqual(brand.screenshots(dataclasses.replace(SITE, brand_dir=self.brand)),
+                         ["assets/brand/screenshot-1.png", "assets/brand/screenshot-2.png", "assets/brand/screenshot-10.png"])
+
+    def test_kit_form_number_must_be_plain_digits(self):
+        with self.assertRaises(SystemExit):
+            self.build(kit_android="\u00b2")
+
+    def test_live_stage_no_longer_counts_down(self):
+        self.build(stage="live", play_url=PLAY)
+        self.assertNotIn("Launch day:", self.page("index.html"))
+        self.assertNotIn("launch day", self.page("confirmed.html"))
+
+    def test_keyboard_claims_are_scoped_to_the_keyboard(self):
+        self.build()
+        policy = self.page("privacy.html")
+        self.assertNotIn("not intended to identify", policy)
+        self.assertIn("not intended to uniquely identify", policy)
+
+
 class Domain(Built):
     def test_custom_domain_writes_cname_and_uses_it_everywhere(self):
         self.build(domain="chatpurr.com")
@@ -126,7 +204,7 @@ class Domain(Built):
             self.assertEqual(f.read(), "chatpurr.com\n")
         home = self.page("index.html")
         self.assertIn('rel="canonical" href="https://chatpurr.com/"', home)
-        self.assertNotIn("github.io", home)
+        self.assertNotIn("github.io", home.replace(csp(self.site), ""))  # only the policy may name it (Kit redirects)
         self.assertIn('href="/privacy.html"', self.page("404.html"))
         self.assertIn("https://chatpurr.com/sitemap.xml", self.page("robots.txt"))
 

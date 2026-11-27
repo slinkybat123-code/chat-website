@@ -5,8 +5,11 @@ Run:  python build.py && python check.py
 
 Fails (exit code 1) when:
   * a page breaks the security policy: a missing or changed policy tag, an inline style or script,
-    an event-handler attribute, a file loaded from another site, or a form that posts anywhere
-    but this site or Kit
+    an event-handler attribute, a file loaded from another site (src, srcset, poster, <link>),
+    an <object>, <embed>, <iframe> or <base>, a refresh redirect, a formaction attribute, or a form
+    that posts anywhere but this site or Kit over HTTPS
+  * an SVG file in the site holds a script, an event handler or a javascript: address
+  * the intro video is over 6 MB
   * an internal link, #anchor, picture, video, font or stylesheet file is missing
   * a page lacks its language, title, description, viewport or one <h1>, or a picture lacks alt text
   * the home page's first load (HTML, CSS, script, preloaded font) is over 250 KB
@@ -21,9 +24,12 @@ from urllib.parse import unquote, urlsplit
 
 ROOT = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, ROOT)
+from sitegen import brand  # noqa: E402
 from sitegen.config import HEAD_JS, OUT, SITE, csp  # noqa: E402
 
 BUDGET_KB = 250
+VIDEO_MB = 6
+LOADED = {"stylesheet", "preload", "modulepreload", "icon", "apple-touch-icon", "manifest"}  # <link rel> that load a file
 KINDS = ("security policy", "missing files or anchors", "page basics", "page weight")
 
 
@@ -55,20 +61,36 @@ def run(out, site):
             add("security policy", "no Content-Security-Policy tag")
         elif unescape(tag.group(1)) != policy:
             add("security policy", "the policy tag differs from sitegen/config.py")
-        if re.search(r"\sstyle=\"", html):
+        if re.search(r"\sstyle\s*=", html, re.I):
             add("security policy", "inline style attribute")
-        if re.search(r"<style[\s>]", html):
+        if re.search(r"<style[\s>]", html, re.I):
             add("security policy", "inline <style> block")
-        if re.search(r"\son[a-z]+=\"", html):
+        if re.search(r"\son[a-z]+\s*=", html, re.I):
             add("security policy", "event-handler attribute")
+        for tag in re.findall(r"<(object|embed|iframe|frame|applet|base)\b", html, re.I):
+            add("security policy", f"<{tag.lower()}> element")
+        if re.search(r'http-equiv="?refresh', html, re.I):
+            add("security policy", "refresh redirect")
+        if re.search(r"\sformaction\s*=", html, re.I):
+            add("security policy", "formaction attribute")
+        for link in re.findall(r"<link\b[^>]*>", html, re.I):
+            rel = re.search(r'\brel="([^"]+)"', link)
+            href = re.search(r'\bhref="([^"]+)"', link)
+            if rel and href and LOADED & set(rel.group(1).lower().split()) and re.match(r"(https?:)?//", href.group(1)):
+                add("security policy", "file from another site: " + href.group(1))
+        for srcset in re.findall(r'\bsrcset="([^"]+)"', html, re.I):
+            for candidate in srcset.split(","):
+                if re.match(r"\s*(https?:)?//", candidate):
+                    add("security policy", "file from another site: " + candidate.strip())
         for attrs, script in re.findall(r"<script([^>]*)>(.*?)</script>", html, re.S):
             if "src=" in attrs or 'type="application/ld+json"' in attrs:
                 continue
             if script != HEAD_JS:
                 add("security policy", "inline script that the policy does not allow")
-        for form in re.findall(r"<form\b[^>]*>", html):
+        for form in re.findall(r"<form\b[^>]*>", html, re.I):
             action = re.search(r'\baction="([^"]*)"', form)
-            if action and urlsplit(unescape(action.group(1))).netloc not in ("", kit_host):
+            parts = urlsplit(unescape(action.group(1))) if action else None
+            if parts and (parts.netloc not in ("", kit_host) or (parts.netloc and parts.scheme != "https")):
                 add("security policy", "form posts to " + action.group(1))
         for a in re.findall(r"<a\s[^>]*target=\"_blank\"[^>]*>", html):
             if "noopener" not in a:
@@ -98,7 +120,7 @@ def run(out, site):
                 url = url[len(site.url):] or "index.html"
             elif url.startswith(site.root):  # links from the site root, on the 404 page
                 url = url[len(site.root):] or "index.html"
-            if url.startswith("http"):
+            if url.startswith(("http", "//")):
                 if attr in ("src", "poster"):
                     add("security policy", "file from another site: " + url)
                 continue
@@ -119,6 +141,17 @@ def run(out, site):
     for ref in re.findall(r"url\(['\"]?([^'\")]+)['\"]?\)", read(css_path)):
         if not ref.startswith("data:") and not os.path.exists(os.path.normpath(os.path.join(os.path.dirname(css_path), ref))):
             problems["missing files or anchors"].append("site.css: " + ref)
+
+    # SVG files are served as they are, outside the pages' policy: no scripts in them
+    for path in glob.glob(os.path.join(out, "**", "*.svg"), recursive=True):
+        svg = read(path)
+        if re.search(r"<script|\son[a-z]+\s*=|javascript:|<foreignObject", svg, re.I):
+            problems["security policy"].append(os.path.relpath(path, out).replace(os.sep, "/") + ": script or handler in an SVG file")
+
+    # the intro video: it plays on phones, often on mobile data
+    for path in glob.glob(os.path.join(out, "**", "*.mp4"), recursive=True):
+        if os.path.getsize(path) > VIDEO_MB * 1024 * 1024:
+            problems["page weight"].append(f"{os.path.basename(path)}: {os.path.getsize(path) / 1048576:.1f} MB, over {VIDEO_MB} MB")
 
     # weight of the home page's first load
     total = first_load(out)
@@ -167,12 +200,13 @@ def main():
         for item in items[:25]:
             print("   ", item)
         failed = failed or bool(items)
-    left, todo = placeholders(OUT), blanks(OUT)
+    left, todo, files = placeholders(OUT), blanks(OUT), brand.missing(SITE)
     print(f"placeholders still on the site: {len(left)}" + (f" ({', '.join(left)})" if left else ""))
+    print(f"brand files still missing in assets/brand/: {len(files)}" + (f" ({', '.join(files)})" if files else ""))
     print(f"marked blanks in the text: {len(todo)}")
     for item in todo:
         print("   ", item)
-    if "--strict" in sys.argv and (left or todo):
+    if "--strict" in sys.argv and (left or todo or files):
         failed = True
     print("RESULT:", "FAILED" if failed else "OK")
     return 1 if failed else 0

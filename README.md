@@ -60,7 +60,7 @@ can go to the whole list at once.
 7. For each form, open the embed code ("HTML"). Find `action="https://app.kit.com/forms/1234567/subscriptions"`.
    Copy the number into `kit_android` or `kit_apple`. If the address starts with a different host,
    change `kit_action` to match.
-8. Push. Then test on your phone: sign up with your own email on each form, confirm, and check that
+8. Push. Then test in Chrome on your phone: sign up with your own email on each form, confirm, and check that
    Kit lists you under the right form and that you land on the thanks pages. Kit's help pages do not
    say how a form without Kit's script redirects, so this test is required.
 

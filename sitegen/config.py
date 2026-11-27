@@ -6,6 +6,7 @@ import base64
 import dataclasses
 import hashlib
 import os
+import re
 from urllib.parse import urlsplit
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))  # the repository folder
@@ -71,7 +72,7 @@ class Site:
         if self.stage != "waitlist" and not self.play_url.startswith("https://play.google.com/"):
             raise SystemExit(f'stage "{self.stage}" needs play_url: the Google Play listing address')
         for form_id in (self.kit_android, self.kit_apple):
-            if form_id and not form_id.isdigit():
+            if form_id and not re.fullmatch(r"[0-9]+", form_id):
                 raise SystemExit(f"Kit form numbers are digits only, not {form_id!r}")
 
 
@@ -92,8 +93,11 @@ HEAD_JS_HASH = "sha256-" + base64.b64encode(hashlib.sha256(HEAD_JS.encode()).dig
 
 def csp(site):
     """Content Security Policy. GitHub Pages cannot send security headers, so every page sets it
-    with a <meta> tag. Only this site's own files load. Forms may post only to this site and Kit."""
+    with a <meta> tag. Only this site's own files load. Forms may post only to this site and Kit.
+    Browsers also check the redirects after a form post, so Kit may send people back to the site's
+    github.io address and to its own domain (both, while one forwards to the other)."""
     kit = "https://" + urlsplit(site.kit_url(0)).netloc
+    back = ["https://" + urlsplit(site.github_url).netloc] + ([f"https://{site.domain}"] if site.domain else [])
     return "; ".join([
         "default-src 'self'",
         f"script-src 'self' '{HEAD_JS_HASH}'",
@@ -105,6 +109,6 @@ def csp(site):
         "frame-src 'none'",
         "object-src 'none'",
         "base-uri 'none'",
-        f"form-action 'self' {kit}",
+        f"form-action 'self' {kit} {' '.join(back)}",
         "upgrade-insecure-requests",
     ])

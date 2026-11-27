@@ -26,8 +26,7 @@ def build_thanks(site, out):
 
 
 def build_confirmed(site, out):
-    body = small_page(
-        "You are on the list",
-        f"Thank you. We email you when there is news: the test, launch day on {LAUNCH_SHORT}, and your version.",
-        "")
+    news = ("when your version is ready, and when there is big news" if site.stage == "live"
+            else f"when there is news: the test, launch day on {LAUNCH_SHORT}, and your version")
+    body = small_page("You are on the list", f"Thank you. We email you {news}.", "")
     return layout.page(site, out, "confirmed.html", f"You are on the list · {NAME}", "Your email address is confirmed.", body, noindex=True)

@@ -8,7 +8,7 @@ from ..parts import eyebrow, icon
 
 TITLE = f"{NAME}: learn a language just by texting"
 DESC = (f"{NAME} is an Android keyboard for language learners. Type in your language, then build the message "
-        f"in the language you learn, one word at a time. {LANGUAGES} languages. What you type never leaves your phone.")
+        f"in the language you learn, one word at a time. {LANGUAGES} languages, translated on your phone.")
 
 # The word-box demo. Each step: the English words it translates, then the boxes in the order shown.
 # The first box in "right" is the correct one. Two to four boxes per step, as in the keyboard.
@@ -61,15 +61,33 @@ def demo():
       <p class="bubble them reply" lang="es" hidden>{esc(DEMO_REPLY)}</p>
     </div>
     <div class="bar">
-      <p class="bar-text" lang="es" aria-label="Your message">{esc(DEMO_DONE)}</p>
+      <span class="sr">Your message:</span>
+      <p class="bar-text" lang="es">{esc(DEMO_DONE)}</p>
       <button class="send" type="button" disabled>Send</button>
     </div>
-    <div class="boxes" role="group" aria-label="Word boxes" lang="es"></div>
+    <div class="boxes" role="group" aria-label="Word boxes"></div>
     <p class="demo-status" role="status" aria-live="polite"></p>
     <p class="streak-pop" hidden>{icon("flame")} Streak: 1 day</p>
     <button class="btn btn-quiet again" type="button" hidden>Play again</button>
   </div>
 </figure>"""
+
+
+def launch_strip(site):
+    href, text = forms.cta(site, here="")
+    if site.stage == "live":
+        title, line = "Out now, worldwide", "On Google Play. Free to download."
+    else:
+        title, line = f"Launch day: {LAUNCH_SHORT}", "Worldwide, on Google Play. Free to download."
+    return f"""<section class="launch" aria-labelledby="launch-title">
+  <div class="wrap launch-in">
+    <div>
+      <h2 id="launch-title">{esc(title)}</h2>
+      <p>{esc(line)}</p>
+    </div>
+    <a class="btn btn-lg" href="{esc(href)}">{esc(text)}</a>
+  </div>
+</section>"""
 
 
 def body(site):
@@ -148,7 +166,7 @@ def body(site):
     <div class="privacy-copy">
       {eyebrow("Privacy")}
       <h2 id="privacy-title">What you type never leaves your phone</h2>
-      <p class="lead">{esc(NAME)} translates on your phone with Google ML Kit. Your messages do not go to us, to Google or to anyone else.</p>
+      <p class="lead">{esc(NAME)} translates on your phone with Google ML Kit. The keyboard does not send what you type to us, to Google or to anyone else. Only your chat app sends the messages you choose to send.</p>
       <p><a class="on-band" href="privacy.html">Read the privacy policy</a></p>
     </div>
     <ul class="facts">
@@ -174,15 +192,7 @@ def body(site):
   </div>
 </section>
 
-<section class="launch" aria-labelledby="launch-title">
-  <div class="wrap launch-in">
-    <div>
-      <h2 id="launch-title">Launch day: {LAUNCH_SHORT}</h2>
-      <p>Worldwide, on Google Play. Free to download.</p>
-    </div>
-    <a class="btn btn-lg" href="{esc(forms.cta(site)[0])}">{esc(forms.cta(site)[1])}</a>
-  </div>
-</section>
+{launch_strip(site)}
 </main>"""
 
 

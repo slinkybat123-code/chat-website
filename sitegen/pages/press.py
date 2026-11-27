@@ -13,7 +13,7 @@ ABOUT = (f"{NAME} is an Android keyboard that teaches a language while you text.
          "own language and tap the language key. Then you build the translation one word at a time: the keyboard "
          "shows two to four word boxes, and you tap the right one. A wrong box turns red and shakes. Five levels, "
          f"a daily streak and stats keep learners going. Translation runs on the phone with Google ML Kit "
-         f"in {LANGUAGES} languages, so nothing you type leaves the phone. {NAME} is made by a solo developer in "
+         f"in {LANGUAGES} languages, so the keyboard sends nothing you type off the phone. {NAME} is made by a solo developer in "
          f"Canada and launches worldwide on Google Play on {LAUNCH_SHORT}.")
 
 FILES = [  # (slot, what it is)
@@ -75,7 +75,7 @@ def body(site):
       <div><dt>Launch</dt><dd>{LAUNCH}, worldwide, on Google Play</dd></div>
       <div><dt>Price</dt><dd>Free to download, with an optional paid Pro plan</dd></div>
       <div><dt>Languages</dt><dd>{LANGUAGES}, translated on the phone with Google ML Kit</dd></div>
-      <div><dt>Privacy</dt><dd>What you type never leaves the phone</dd></div>
+      <div><dt>Privacy</dt><dd>The keyboard translates on the phone and sends nothing you type anywhere</dd></div>
       <div><dt>Made by</dt><dd>A solo developer in Canada</dd></div>
       <div><dt>Next</dt><dd>iPhone and Mac versions, after the Android launch</dd></div>
     </dl>

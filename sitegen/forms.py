@@ -17,13 +17,13 @@ BUTTON = {"android": "Join the waitlist", "apple": "Tell me when it is ready"}
 PLATFORMS = (("iphone", "iPhone"), ("mac", "Mac"), ("both", "Both"))
 
 
-def cta(site, short=False):
-    """(address, text) for the page's main action at the current stage."""
+def cta(site, short=False, here="index.html"):
+    """(address, text) for the page's main action at the current stage. here = "" on the home page."""
     if site.stage == "preregister":
         return site.play_url, "Pre-register" if short else "Pre-register on Google Play"
     if site.stage == "live":
         return site.play_url, "Get the app" if short else "Get it on Google Play"
-    return "index.html#join", "Join the waitlist"
+    return f"{here}#join", "Join the waitlist"
 
 
 def hero_action(site):
@@ -41,11 +41,12 @@ def hero_action(site):
 
 def signup(site, which):
     """The Android ("android") or iPhone and Mac ("apple") form. Without a Kit form number it is shown
-    switched off, with "Sign-up opens soon", and check.py lists it as a placeholder."""
+    switched off under a readable "Sign-up opens soon" note, and check.py lists it as a placeholder."""
     form_id = site.kit_android if which == "android" else site.kit_apple
     off = "" if form_id else " disabled"
     where = f' action="{esc(site.kit_url(form_id))}" method="post" accept-charset="UTF-8"' if form_id else f' data-placeholder="form-{which}"'
-    button = BUTTON[which] if form_id else "Sign-up opens soon"
+    button = BUTTON[which]
+    soon = "" if form_id else '<p class="soon">Sign-up opens soon.</p>\n  '
     choose = ""
     if which == "apple":
         radios = "".join(
@@ -54,7 +55,7 @@ def signup(site, which):
             for i, (v, t) in enumerate(PLATFORMS))
         choose = f'<fieldset class="picks"><legend>I use</legend>{radios}</fieldset>'
     return f"""<form class="signup signup-{which}"{where}>
-  {choose}<label class="signup-label" for="email-{which}">Your email</label>
+  {soon}{choose}<label class="signup-label" for="email-{which}">Your email</label>
   <div class="signup-row">
     <input id="email-{which}" name="email_address" type="email" autocomplete="email" required placeholder="you@example.com" aria-describedby="fine-{which}"{off}>
     <button class="btn" type="submit"{off}>{esc(button)}</button>

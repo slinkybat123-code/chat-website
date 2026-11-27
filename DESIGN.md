@@ -19,7 +19,8 @@ other websites.
 | `--tint` | `#F1EDFF` | `#2A2450` | Second section background, chat bubbles from friends |
 | `--ink` | `#221B3A` | `#F4F1FF` | Headings and body text (15.5:1 / 16.4:1) |
 | `--muted` | `#5C5675` | `#B9B2D9` | Secondary text, captions (6.5:1 / 9.1:1) |
-| `--line` | `#E6DCCF` | `#3A3363` | Borders, dividers |
+| `--line` | `#E6DCCF` | `#3A3363` | Borders, dividers (decoration only) |
+| `--field` | `#857D9F` | `#8A81BA` | Borders of inputs and choice pills (3.9:1 / 4.6:1, WCAG 1.4.11) |
 | `--primary` | `#5B3FD9` | `#9D8DFF` | Buttons, links, focus ring (6.3:1 / 6.7:1) |
 | `--primary-edge` | `#3F2AA3` | `#6B58E0` | The solid bottom edge of primary buttons |
 | `--on-primary` | `#FFFFFF` | `#15122A` | Text on primary buttons (6.7:1 both) |
@@ -69,7 +70,7 @@ One family: **Nunito** (variable, weights 400 to 900, SIL Open Font Licence), se
   3 px gap. Disabled: 50 % opacity, no edge, `not-allowed` cursor.
 - **Secondary button**: `--surface` fill, `--ink` text, 2 px `--line` border, edge in `--line`.
 - **Quiet link**: `--primary`, underlined, 2 px offset.
-- **Input**: 52 px tall, `--surface`, 2 px `--line` border, 16 px radius; focus ring as above.
+- **Input**: 52 px tall, `--surface`, 2 px `--field` border, 16 px radius; focus ring as above.
   The label is always visible above the field; the placeholder is only an example.
 - **Word box**: like a secondary button, 56 px tall. Right: `--good` fill, white text. Wrong:
   `--bad` fill, white text, a 300 ms shake (no shake when the visitor asks for reduced
