@@ -13,6 +13,9 @@ Then have a lawyer read the privacy policy and the terms.
       the Android app must not).
 - [ ] Password fields, and fields with Android's "no personalised learning" flag
       (`IME_FLAG_NO_PERSONALIZED_LEARNING`): no translation, nothing kept.
+      **Not true yet:** test APK 0.10.0 ignores this flag. The field-privacy code in the release kit
+      (FieldPolicy, TypedDataGuard) must be in the release build. If it is not, remove that sentence
+      from section 2 of the policy.
 - [ ] Only these stay on the phone: settings, languages, level, streak, stats, practice words.
 - [ ] Android backup: by default (`android:allowBackup="true"`), Android can copy app data to the
       user's Google account backup. Turn backup off or exclude these files, or add a sentence about
