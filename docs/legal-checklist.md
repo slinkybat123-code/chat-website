@@ -10,7 +10,10 @@ Then have a lawyer read the privacy policy and the terms.
 - [ ] The app sends no typed text anywhere: no server, no analytics library, no crash library
       (for example Firebase Analytics or Crashlytics).
 - [ ] Translation uses only ML Kit on the phone. No online service (the Mac version used MyMemory;
-      the Android app must not).
+      the Android app must not). **Check first:** a note from 27 November 2026 says the Mac app's
+      README describes the Android app sending text to MyMemory for "online languages"
+      (`OnlineLanguages.kt`). If that code is in the release build, the site's main claim is false:
+      the home page privacy section, section 2 of the policy and the press kit must change.
 - [ ] Password fields, and fields with Android's "no personalised learning" flag
       (`IME_FLAG_NO_PERSONALIZED_LEARNING`): no translation, nothing kept.
       **Not true yet:** test APK 0.10.0 ignores this flag. The field-privacy code in the release kit
