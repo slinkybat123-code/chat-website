@@ -10,15 +10,18 @@ from html import escape as esc
 
 # slot: (file names tried in order, what the file is). The box shapes are in assets/site.css (.ph-*).
 SLOTS = {
-    "logo": (("logo.svg", "logo.png"), "Logo (wordmark), SVG"),
+    "logo": (("logo.svg", "logo.png"), "Logo with the cat, for light grounds, SVG"),
+    "logo-dark": (("logo-dark.svg", "logo-dark.png"), "Logo with the cat, for dark grounds, SVG"),
     "icon": (("icon.svg",), "Browser-tab icon, SVG"),
     "touch-icon": (("icon.png",), "Home-screen icon, 512 × 512 PNG"),
-    "mascot": (("mascot.svg", "mascot.webp", "mascot.png"), "Mascot, square, SVG or 800 × 800"),
+    "mascot": (("mascot.svg", "mascot.webp", "mascot.png"), "Mascot (the cat, neutral pose), square, SVG"),
     "video": (("intro-4x5.mp4",), "Intro video, 4:5, 30 s, MP4 (H.264), about 3 MB"),
     "poster": (("intro-4x5.webp", "intro-4x5.jpg", "intro-4x5.png"), "First frame of the video, 810 × 1080"),
     "og": (("og.png", "og.jpg"), "Sharing picture, 1200 × 630"),
 }
 SHOTS = ("screenshot-*.png", "screenshot-*.jpg", "screenshot-*.webp")
+# The cat's poses from brand kit v1 (cat-<pose>.svg). A missing pose falls back to mascot.svg.
+POSES = ("waving", "happy", "thinking", "shocked", "streak", "sleeping", "typing")
 WEB = "assets/brand/"
 
 
@@ -28,6 +31,13 @@ def find(site, slot):
         if os.path.isfile(os.path.join(site.brand_dir, name)):
             return WEB + name
     return None
+
+
+def pose(site, name):
+    """Web path of the cat in one pose ("assets/brand/cat-waving.svg"), else the neutral mascot, else None."""
+    if name in POSES and os.path.isfile(os.path.join(site.brand_dir, f"cat-{name}.svg")):
+        return f"{WEB}cat-{name}.svg"
+    return find(site, "mascot")
 
 
 def screenshots(site):

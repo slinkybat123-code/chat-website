@@ -82,6 +82,8 @@ def run(out, site):
             for candidate in srcset.split(","):
                 if re.match(r"\s*(https?:)?//", candidate):
                     add("security policy", "file from another site: " + candidate.strip())
+                elif candidate.split() and not os.path.exists(local(out, candidate.split()[0])) and not name == "404.html":
+                    add("missing files or anchors", "srcset " + candidate.strip())
         for attrs, script in re.findall(r"<script([^>]*)>(.*?)</script>", html, re.S):
             if "src=" in attrs or 'type="application/ld+json"' in attrs:
                 continue

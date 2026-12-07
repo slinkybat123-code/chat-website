@@ -35,6 +35,7 @@
     let step = 0;
     let words = [];
     let busy = false;
+    const face = cat($(".demo-cat"));
 
     function show(moveFocus) {
       english.forEach((el, i) => {
@@ -65,10 +66,12 @@
         void box.offsetWidth; // restart the shake
         box.classList.add("is-wrong");
         status.textContent = `Not "${word}". Try again.`;
+        face("oops", 900);
         setTimeout(() => box.classList.remove("is-wrong"), wait(700));
         return;
       }
       busy = true;
+      face("happy", 700);
       box.classList.add("is-right");
       status.textContent = `Right: "${now.en}" is "${word}".`;
       setTimeout(() => {
@@ -97,6 +100,7 @@
       const hadFocus = document.activeElement === send;
       again.hidden = false;
       if (hadFocus) again.focus(); // Send is now off, so keep keyboard focus in the demo
+      face("happy");
       setTimeout(() => {
         reply.hidden = false;
         streak.hidden = false;
@@ -122,9 +126,27 @@
       again.hidden = true;
       send.disabled = true;
       status.textContent = "";
+      face("wave");
       show(false);
     }
 
     start();
+  }
+
+  // The cat beside the demo reacts like the app: shocked at a wrong box, happy at a right one.
+  // Returns face(pose, ms): show a pose, and after ms (if given) go back to the resting pose.
+  function cat(img) {
+    if (!img || !img.dataset.poses) return () => {};
+    const poses = JSON.parse(img.dataset.poses);
+    for (const src of Object.values(poses)) new Image().src = src; // load every pose now, so a swap does not flicker
+    let timer = 0;
+    return (pose, ms) => {
+      clearTimeout(timer);
+      img.src = poses[pose];
+      img.classList.remove("bump");
+      void img.offsetWidth;
+      img.classList.add("bump");
+      if (ms) timer = setTimeout(() => { img.src = poses.rest; img.classList.remove("bump"); }, wait(ms));
+    };
   }
 })();

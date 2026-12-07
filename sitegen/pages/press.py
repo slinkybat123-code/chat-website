@@ -17,8 +17,9 @@ ABOUT = (f"{NAME} is an Android keyboard that teaches a language while you text.
          f"Canada and launches worldwide on Google Play on {LAUNCH_SHORT}.")
 
 FILES = [  # (slot, what it is)
-    ("logo", "Logo"),
-    ("icon", "App icon"),
+    ("logo", "Logo, for light backgrounds"),
+    ("logo-dark", "Logo, for dark backgrounds"),
+    ("touch-icon", "App icon, 512 × 512"),
     ("mascot", "Mascot"),
     ("video", "Intro video, 4:5"),
     ("og", "Sharing picture, 1200 × 630"),

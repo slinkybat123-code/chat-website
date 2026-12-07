@@ -1,34 +1,35 @@
 # Chat! design system
 
 Bold, round and friendly, for language learners on phones. Big heavy headings, chunky buttons
-with a solid bottom edge, white word boxes like the ones in the keyboard. The colours are
-**placeholders** until the "Chat! mascot and logo" work sets the real ones (due 18 December).
-To change them, edit the tokens at the top of `assets/site.css` only. Pages use the token
-names, never raw values.
-
-This direction comes from the brief (a cat mascot in a bold friendly style, the intro video's
-orange-yellow and blue-purple backgrounds) and the rules below. It is not based on a study of
-other websites.
+with a solid bottom edge, white word boxes like the ones in the keyboard, and the cat, Buddy.
+The colours, the logo and the cat come from **brand kit v1** (7 December 2026, the "Chat! mascot
+and logo" work; brand sheet: https://claude.ai/artifact/EXz6jqoHjuwDRRkihpa6UA). To change a colour,
+edit the tokens at the top of `assets/site.css` only. Pages use the token names, never raw values.
 
 ## Colour
 
+Brand colours: Plum `#5B2A86`, Violet `#7E4BB0`, Marigold `#FFB627`, Marigold deep `#E58A0B`,
+Cream `#FFE9C7`, Ink `#221B3A`, Blush `#FF8FA8`. Marigold is for pictures and highlights, never for
+text on a light ground.
+
 | Token | Light | Dark | Role |
 |---|---|---|---|
-| `--bg` | `#FFF8F0` | `#15122A` | Page background (warm cream / deep night) |
-| `--surface` | `#FFFFFF` | `#211C3D` | Cards, word boxes, inputs |
-| `--tint` | `#F1EDFF` | `#2A2450` | Second section background, chat bubbles from friends |
-| `--ink` | `#221B3A` | `#F4F1FF` | Headings and body text (15.5:1 / 16.4:1) |
-| `--muted` | `#5C5675` | `#B9B2D9` | Secondary text, captions (6.5:1 / 9.1:1) |
-| `--line` | `#E6DCCF` | `#3A3363` | Borders, dividers (decoration only) |
-| `--field` | `#857D9F` | `#8A81BA` | Borders of inputs and choice pills (3.9:1 / 4.6:1, WCAG 1.4.11) |
-| `--primary` | `#5B3FD9` | `#9D8DFF` | Buttons, links, focus ring (6.3:1 / 6.7:1) |
-| `--primary-edge` | `#3F2AA3` | `#6B58E0` | The solid bottom edge of primary buttons |
-| `--on-primary` | `#FFFFFF` | `#15122A` | Text on primary buttons (6.7:1 both) |
-| `--accent` | `#FF8A1F` | `#FF9F45` | Streak flame, highlights. Never for body text |
-| `--accent-ink` | `#A84F00` | `#FFB26B` | Orange text when needed (5.3:1 / 10.3:1) |
+| `--bg` | `#FFF8EE` | `#17112A` | Page background (the brand sheet's page grounds) |
+| `--surface` | `#FFFFFF` | `#231A3E` | Cards, word boxes, inputs |
+| `--tint` | `#F3ECFA` | `#2E2352` | "How it works" background, friend's chat bubbles, language chips |
+| `--ink` | `#221B3A` | `#F6F1FF` | Headings and body text (15.5:1 / 16.5:1) |
+| `--muted` | `#5C5675` | `#BDB3D8` | Secondary text, captions (6.5:1 / 9.2:1) |
+| `--line` | `#EADFCF` | `#3B3163` | Borders, dividers (decoration only) |
+| `--field` | `#857D9F` | `#8A81BA` | Borders of inputs and choice pills (3.7:1 / 5.2:1, WCAG 1.4.11) |
+| `--primary` | `#5B2A86` Plum | `#C4A3F0` | Buttons, links, focus ring (9.4:1 / 8.6:1) |
+| `--primary-edge` | `#3D1A5E` | `#8F65C9` | The solid bottom edge of primary buttons |
+| `--on-primary` | `#FFFFFF` | `#17112A` | Text on primary buttons (9.9:1 / 8.6:1) |
+| `--accent` | `#FFB627` Marigold | same | Streak flame, highlights, the launch strip. Never body text on light |
+| `--accent-ink` | `#975400` | `#FFC85A` | Eyebrow text above titles (5.6:1 / 11.9:1) |
 | `--good` | `#18794A` | `#4CC985` | Right word box |
 | `--bad` | `#D12F2F` | `#FF7272` | Wrong word box (white text on it: 5.1:1) |
-| `--band` | `#221B3A` | `#0D0B1C` | The dark privacy band |
+| `--band` | `#5B2A86` Plum | `#3A1D5C` | The privacy band: white text 9.9:1, marigold eyebrow 5.7:1 |
+| `--launch-btn` | `#5B2A86` | same | Button on the marigold launch strip (5.7:1 against marigold) |
 
 Dark mode follows the phone's setting (`prefers-color-scheme`). There is no switch.
 
@@ -84,8 +85,12 @@ One family: **Nunito** (variable, weights 400 to 900, SIL Open Font Licence), se
 
 ## Imagery and icons
 
-- The mascot (a cat, drawn in the separate mascot work) is the only illustration. Drop the
-  files into `assets/brand/` with the names in `README.md`.
+- The cat, Buddy, is the only illustration: one SVG per pose in `assets/brand/` (from brand kit v1).
+  Each pose has one job, as on the brand sheet: waving (hello, the demo at rest), happy (right
+  word, confirmed), shocked (wrong word, the 404 page), thinking (iPhone and Mac), streak (levels),
+  typing (languages, check your email). Do not change the cat's shapes or colours.
+- The logo has a light version (plum letters) and a dark version (white letters); the header and
+  footer switch with the phone's dark mode.
 - The intro video is a self-hosted MP4 (4:5, 30 s, muted, loops) with a poster frame.
 - Icons: a small set of simple inline SVG shapes drawn for this site (flame, lock, phone,
   check). Stroke 2.5 px, round caps. No emoji as icons, no icon font.

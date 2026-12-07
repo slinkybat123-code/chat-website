@@ -10,9 +10,11 @@ FONT = "assets/fonts/nunito-latin-wght-normal.woff2"  # the face seen first; lat
 
 
 def wordmark(site):
-    logo = brand.find(site, "logo")
+    """The logo with the cat (brand kit v1): plum letters on light grounds, white letters in dark mode."""
+    logo, dark = brand.find(site, "logo"), brand.find(site, "logo-dark")
     if logo:
-        return f'<img class="logo" src="{logo}" alt="{esc(NAME)}" width="120" height="30">'
+        img = f'<img class="logo" src="{logo}" alt="{esc(NAME)}" width="114" height="40">'
+        return f'<picture><source srcset="{dark}" media="(prefers-color-scheme: dark)">{img}</picture>' if dark else img
     return f'<span class="wordmark" data-placeholder="logo">{esc(NAME)}</span>'
 
 
@@ -76,8 +78,8 @@ def page(site, out, slug, title, desc, body, noindex=False):
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{esc(title)}</title>
 <meta name="description" content="{esc(desc)}">
-<meta name="theme-color" content="#FFF8F0" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#15122A" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#FFF8EE" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#17112A" media="(prefers-color-scheme: dark)">
 <meta name="color-scheme" content="light dark">
 <meta property="og:title" content="{esc(title)}">
 <meta property="og:description" content="{esc(desc)}">

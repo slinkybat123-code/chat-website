@@ -2,11 +2,13 @@
 from .. import layout
 from ..config import NAME
 from ..parts import eyebrow
+from .thanks import picture
 
 
 def build(site, out):
     body = f"""<main id="main" class="note">
 <div class="wrap note-in">
+  {picture(site, "shocked")}
   {eyebrow("Error 404")}
   <h1>This page does not exist</h1>
   <p class="lead">The address may be wrong, or the page moved.</p>

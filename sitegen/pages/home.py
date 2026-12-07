@@ -23,11 +23,24 @@ DEMO_STEPS = [
 ]
 DEMO_DONE = "¡Sí, llevo el pastel!"
 
+# Google ML Kit's on-device translation languages, as Google names them, read on 7 December 2026 from
+# https://developers.google.com/ml-kit/language/translation/translation-language-support (59 rows).
+ML_KIT_LANGUAGES = (
+    "Afrikaans", "Albanian", "Arabic", "Belarusian", "Bengali", "Bulgarian", "Catalan", "Chinese", "Croatian",
+    "Czech", "Danish", "Dutch", "English", "Esperanto", "Estonian", "Finnish", "French", "Galician", "Georgian",
+    "German", "Greek", "Gujarati", "Haitian", "Hebrew", "Hindi", "Hungarian", "Icelandic", "Indonesian", "Irish",
+    "Italian", "Japanese", "Kannada", "Korean", "Latvian", "Lithuanian", "Macedonian", "Malay", "Maltese",
+    "Marathi", "Norwegian", "Persian", "Polish", "Portuguese", "Romanian", "Russian", "Slovak", "Slovenian",
+    "Spanish", "Swahili", "Swedish", "Tagalog", "Tamil", "Telugu", "Thai", "Turkish", "Ukrainian", "Urdu",
+    "Vietnamese", "Welsh",
+)
+
 
 def media(site):
+    """The top of the page: the intro video once assets/brand/intro-4x5.mp4 exists, until then the demo."""
     video, poster = brand.find(site, "video"), brand.find(site, "poster")
     if not video:
-        return brand.placeholder("video")
+        return demo(site)
     poster_attr = f' poster="{poster}"' if poster else ""
     return f"""<div class="frame">
   <video class="intro" autoplay muted loop playsinline controls preload="metadata"{poster_attr} width="810" height="1080"
@@ -38,20 +51,46 @@ def media(site):
 </div>"""
 
 
-def mascot(site, cls):
-    found = brand.find(site, "mascot")
+def cat(site, pose, cls, placeholder=True):
+    """The cat in one pose (decorative: the text around it says the same), or the mascot placeholder."""
+    found = brand.pose(site, pose)
     if found:
-        return f'<img class="mascot {cls}" src="{found}" alt="" width="400" height="400">'
-    return brand.placeholder("mascot", cls)
+        return f'<img class="mascot {cls}" src="{found}" alt="" width="400" height="400" loading="lazy">'
+    return brand.placeholder("mascot", cls) if placeholder else ""
 
 
-def demo():
+def demo_cat(site):
+    """The cat beside the demo phone. It waves, then reacts like the app: shocked at a wrong box, happy at a
+    right one. Without the cat's files there is no cat here (a dashed box over the phone would hide it)."""
+    poses = {key: brand.pose(site, name) for key, name in
+             (("wave", "waving"), ("rest", "neutral"), ("happy", "happy"), ("oops", "shocked"))}
+    if not poses["wave"]:
+        return ""
+    data = esc(json.dumps(poses, separators=(",", ":")))
+    return f'<img class="demo-cat" src="{poses["wave"]}" alt="" width="132" height="132" data-poses="{data}">'
+
+
+def languages(site):
+    names = "".join(f"<li>{esc(name)}</li>" for name in ML_KIT_LANGUAGES)
+    return f"""<div class="langs" id="languages">
+  {cat(site, "typing", "langs-cat", placeholder=False)}
+  <h3>{len(ML_KIT_LANGUAGES)} languages</h3>
+  <p>Pick your language and the one you learn. Each language pack downloads once, about 30 MB.</p>
+  <ul class="lang-list">{names}</ul>
+  <p class="fine">Translation by Google ML Kit, on your phone.</p>
+</div>"""
+
+
+def demo(site):
     english = " ".join(f'<span class="en" data-en="{i}">{esc(s["en"])}</span>' for i, s in enumerate(DEMO_STEPS))
     steps = esc(json.dumps(DEMO_STEPS, ensure_ascii=False, separators=(",", ":")))
     return f"""<figure class="demo" id="demo" aria-labelledby="demo-title" data-steps="{steps}" data-done="{esc(DEMO_DONE)}">
   <figcaption class="demo-cap">
-    <h3 id="demo-title">Try it</h3>
-    <p>Your friend writes in Spanish. You write back in English.<span class="if-js"> Now tap the right Spanish word for each part.</span><span class="if-nojs"> The keyboard helps you build the Spanish message, one word box at a time.</span></p>
+    <div>
+      <p class="demo-title" id="demo-title">Try it</p>
+      <p>Your friend writes in Spanish. You write back in English.<span class="if-js"> Now tap the right Spanish word for each part.</span><span class="if-nojs"> The keyboard helps you build the Spanish message, one word box at a time.</span></p>
+    </div>
+    {demo_cat(site)}
   </figcaption>
   <div class="phone">
     <div class="chat">
@@ -130,15 +169,16 @@ def body(site):
           <p>Your message goes out in Spanish, French, Japanese or one of {LANGUAGES} languages. You chose every word in it.</p>
         </li>
       </ol>
+      {languages(site) if brand.find(site, "video") else ""}
     </div>
-    {demo()}
+    {demo(site) if brand.find(site, "video") else languages(site)}
   </div>
 </section>
 
 <section class="levels" id="levels" aria-labelledby="levels-title">
   <div class="wrap levels-in">
     <div class="levels-art">
-      {mascot(site, "mascot-levels")}
+      {cat(site, "streak", "mascot-levels")}
       <div class="card streak-card" role="img" aria-label="Example: a 7-day streak at Level 3 of 5">
         <p class="streak-num">{icon("flame", "ico flame")}<span>7</span></p>
         <p class="streak-label">day streak</p>
@@ -187,7 +227,7 @@ def body(site):
       {forms.signup(site, "apple")}
     </div>
     <div class="apple-art">
-      {mascot(site, "mascot-apple")}
+      {cat(site, "thinking", "mascot-apple")}
     </div>
   </div>
 </section>

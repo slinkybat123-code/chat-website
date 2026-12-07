@@ -218,12 +218,48 @@ class Brand(Built):
     def test_missing_files_show_labelled_placeholders(self):
         self.build()
         home = self.page("index.html")
-        self.assertIn('data-placeholder="video"', home)
         self.assertIn('data-placeholder="mascot"', home)
-        self.assertIn("assets/brand/intro-4x5.mp4", home)
-        found = check.placeholders(self.out)
-        self.assertIn("video", found)
-        self.assertIn("mascot", found)
+        self.assertIn("mascot", check.placeholders(self.out))
+        from sitegen import brand
+        self.assertIn("video", brand.missing(self.site))
+
+    def test_demo_is_at_the_top_until_the_video_exists(self):
+        self.build()
+        home = self.page("index.html")
+        self.assertLess(home.index('id="demo"'), home.index('id="how"'))
+        self.assertNotIn("<video", home)
+        with open(os.path.join(self.brand, "intro-4x5.mp4"), "wb") as f:
+            f.write(b"\x00\x00\x00\x18ftypmp42")
+        self.build()
+        home = self.page("index.html")
+        self.assertLess(home.index("<video"), home.index('id="how"'))
+        self.assertGreater(home.index('id="demo"'), home.index('id="how"'))
+        self.assertEqual(home.count('id="demo"'), 1)
+        self.assertEqual(home.count('id="languages"'), 1)
+
+    def test_brand_kit_files_show_the_cat_and_the_dark_logo(self):
+        svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 10 10"><circle cx="5" cy="5" r="5"/></svg>'
+        for name in ("logo.svg", "logo-dark.svg", "mascot.svg", "cat-waving.svg", "cat-streak.svg", "cat-shocked.svg"):
+            with open(os.path.join(self.brand, name), "w", encoding="utf-8") as f:
+                f.write(svg)
+        self.build()
+        home = self.page("index.html")
+        self.assertIn('<source srcset="assets/brand/logo-dark.svg" media="(prefers-color-scheme: dark)">', home)
+        self.assertIn('src="assets/brand/cat-streak.svg"', home)
+        self.assertIn('class="demo-cat" src="assets/brand/cat-waving.svg"', home)
+        self.assertIn("cat-shocked.svg", home)  # the demo cat's pose for a wrong box
+        self.assertIn('src="assets/brand/mascot.svg"', home)  # a pose without its file falls back to the mascot
+        self.assertNotIn("data-placeholder", home.replace('data-placeholder="form-', ""))
+        self.assertIn('src="assets/brand/cat-shocked.svg"', self.page("404.html").replace("/chat-website/", ""))
+        self.assertEqual(check.run(self.out, self.site)["missing files or anchors"], [])
+
+    def test_languages_card_lists_every_ml_kit_language(self):
+        from sitegen.config import LANGUAGES
+        from sitegen.pages.home import ML_KIT_LANGUAGES
+        self.assertEqual(len(set(ML_KIT_LANGUAGES)), LANGUAGES)
+        self.build()
+        card = self.page("index.html").split('class="lang-list">')[1].split("</ul>")[0]
+        self.assertEqual(card.count("<li>"), LANGUAGES)
 
     def test_a_brand_file_replaces_its_placeholder(self):
         with open(os.path.join(self.brand, "mascot.svg"), "w", encoding="utf-8") as f:
